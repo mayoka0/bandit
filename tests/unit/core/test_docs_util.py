@@ -28,3 +28,20 @@ class DocsUtilTests(testtools.TestCase):
             "blacklists/blacklist_imports.html" "#b413-import-pycrypto"
         )
         self.assertEqual(expected_url, get_url("B413"))
+
+    def test_xml_blacklist_urls(self):
+        expected_url = (
+            self.BASE_URL + "blacklists/blacklist_calls.html#b313-b319-xml"
+        )
+        for bid in ("B313", "B314", "B315", "B316", "B317", "B318", "B319"):
+            self.assertEqual(expected_url, get_url(bid))
+
+    def test_snmp_plugin_urls(self):
+        self.assertEqual(
+            self.BASE_URL + "plugins/b508_snmp_insecure_version.html",
+            get_url("B508"),
+        )
+        self.assertEqual(
+            self.BASE_URL + "plugins/b509_snmp_weak_cryptography.html",
+            get_url("B509"),
+        )
