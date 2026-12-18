@@ -2,6 +2,9 @@
 # Copyright 2016 Hewlett-Packard Development Company, L.P.
 #
 # SPDX-License-Identifier: Apache-2.0
+import ast
+from unittest import mock
+
 import testtools
 
 from bandit.core import blacklisting
@@ -31,3 +34,23 @@ class BlacklistingTests(testtools.TestCase):
         self.assertEqual({}, issue_dict["issue_cwe"])
         self.assertEqual("HIGH", issue_dict["issue_confidence"])
         self.assertEqual("test name", issue_dict["issue_text"])
+
+    def _blacklist_import(self, source, qualnames):
+        node = ast.parse(source).body[0]
+        check = {"message": "Using {name}", "qualnames": qualnames}
+        config = {"Import": [check], "ImportFrom": [check]}
+        context = mock.Mock(node=node)
+        return blacklisting.blacklist(context, config)
+
+    def test_blacklist_import_reports_qualname(self):
+        result = self._blacklist_import(
+            "import xml.sax.expatreader as bad", ["xml.sax"]
+        )
+        self.assertEqual("Using xml.sax", result.text)
+
+    def test_blacklist_from_import_reports_qualname(self):
+        result = self._blacklist_import("from pickle import loads", ["pickle"])
+        self.assertEqual("Using pickle", result.text)
+
+        result = self._blacklist_import("from xml import sax", ["xml.sax"])
+        self.assertEqual("Using xml.sax", result.text)
